@@ -1,4 +1,26 @@
-"""Temporal activities for transaction processing with heartbeats and error handling."""
+"""
+temporal/activities.py — Temporal activity implementations for the transaction pipeline.
+
+Each function decorated with @activity.defn is an independently-retryable unit:
+
+  generate_embedding(transaction_data)              — Generates an OpenAI embedding
+                                                      from the transaction's text repr.
+  search_similar_transactions(data, embedding)      — Couchbase vector search for the
+                                                      k-nearest historical transactions.
+  apply_business_rules(transaction_data)            — Deterministic rule checks:
+                                                      amount limits, country sanctions,
+                                                      velocity controls, etc.
+  analyze_transaction_with_ai(data, context)        — LLM call (OpenAI) to classify
+                                                      the transaction as approve/reject/escalate
+                                                      with confidence and risk score.
+  save_decision(tx_id, decision_result, time_ms)    — Persist DecisionRecord to Couchbase.
+  update_transaction_status(tx_id, status)          — Update the transaction's status field.
+  create_human_review(tx_id, decision_result)       — Create a HumanReview record for
+                                                      escalated transactions.
+
+All activities call `ensure_couchbase_connection()` lazily to handle reconnection
+in long-running worker processes without restarting the worker.
+"""
 
 import logging
 from typing import Dict, List, Optional

@@ -124,7 +124,7 @@ Before running the main application, you need to authenticate once to generate t
 1. **Clone the repository:**
 
    ```bash
-   git clone https://github.com/Arindam200/awesome-ai-apps.git
+   git clone https://github.com/davidishami-d/awesome-ai-apps.git
    cd awesome-ai-apps/simple_ai_agents/email_to_calendar_scheduler
    ```
 
@@ -194,11 +194,11 @@ You can customize the assistant's behavior by modifying these variables in `main
 
 ## 🤝 Contributing
 
-Contributions are welcome! Please feel free to submit a Pull Request. See the [CONTRIBUTING.md](https://github.com/Arindam200/awesome-ai-apps/blob/main/CONTRIBUTING.md) for more details.
+Contributions are welcome! Please feel free to submit a Pull Request. See the [CONTRIBUTING.md](https://github.com/davidishami-d/awesome-ai-apps/blob/main/CONTRIBUTING.md) for more details.
 
 ## 📄 License
 
-This project is licensed under the MIT License - see the [LICENSE](https://github.com/Arindam200/awesome-ai-apps/blob/main/LICENSE) file for details.
+This project is licensed under the MIT License - see the [LICENSE](https://github.com/davidishami-d/awesome-ai-apps/blob/main/LICENSE) file for details.
 
 ## 🙏 Acknowledgments
 

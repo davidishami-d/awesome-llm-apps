@@ -22,7 +22,7 @@ A powerful AI agent built with Agno that analyzes and provides insights about Ha
 1. Clone the repository:
 
 ```bash
-git clone https://github.com/Arindam200/awesome-ai-apps.git
+git clone https://github.com/davidishami-d/awesome-ai-apps.git
 cd starter_ai_agents/agno_starter
 ```
 

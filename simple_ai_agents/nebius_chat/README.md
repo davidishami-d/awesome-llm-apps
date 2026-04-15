@@ -39,7 +39,7 @@ A powerful Streamlit-based chat interface for interacting with Nebius Token Fact
 1. **Clone the repository**
 
    ```bash
-   git clone git clone https://github.com/Arindam200/awesome-ai-apps.git
+   git clone git clone https://github.com/davidishami-d/awesome-ai-apps.git
    cd simple_ai_agents/nebius-chat
    ```
 

@@ -44,7 +44,7 @@ You can generate a Taskade API key from your [Taskade Settings](https://taskade.
 1. **Clone the repository:**
 
    ```bash
-   git clone https://github.com/Arindam200/awesome-ai-apps.git
+   git clone https://github.com/davidishami-d/awesome-ai-apps.git
    cd awesome-ai-apps/mcp_ai_agents/taskade_mcp_agent
    ```
 

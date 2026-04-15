@@ -1,3 +1,25 @@
+"""
+controllers/stockAgent.py — Agno-powered stock analysis controller.
+
+Defines `stock_analyzer_agent`, an Agno Agent backed by Nebius
+(DeepSeek-R1-0528) with a full suite of YFinance tools. The agent is
+instructed to return a strictly-structured JSON object covering:
+  - current price & market cap
+  - financial ratios (P/E, P/B, EV/EBITDA, ROE, ROA, margins)
+  - financial health (D/E, current ratio, quick ratio, interest coverage)
+  - per-share metrics (EPS, book value, dividend yield, 52-week range)
+
+Helper functions:
+  extract_json_from_response(response_content) -> dict | None
+    Handles markdown-fenced JSON, raw JSON strings, and embedded JSON objects.
+
+  create_default_stock_data(symbol) -> dict
+    Returns a zeroed-out data structure matching the expected schema.
+
+  merge_stock_data(default_data, api_data) -> dict
+    Safely merges agent output into the default structure, casting types.
+"""
+
 from fastapi import FastAPI, Query, HTTPException
 from fastapi.responses import JSONResponse
 from agno.agent import Agent, RunResponse

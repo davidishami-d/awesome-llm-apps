@@ -1,3 +1,18 @@
+"""
+controllers/agents.py — Agno agent definitions for the Finance Service.
+
+Three agents are defined here and exported for use by the route handlers:
+
+  web_search_agent   — DuckDuckGo web/news search (DeepSeek-R1-0528)
+  financial_agent    — Full yfinance data suite (Qwen3-32B)
+                        Covers price, fundamentals, technicals, ratios, news
+  multi_ai           — Orchestrator team that routes queries to the two
+                        specialists above (Llama-3.3-70B-Instruct)
+
+All agents use Nebius Token Factory for inference.
+NEBIUS_API_KEY must be set in the environment before this module is imported.
+"""
+
 import os
 from dotenv import load_dotenv
 

@@ -1,4 +1,19 @@
+"""
+agent.py — Core logic for the Car Finder Agent.
 
+Responsibilities:
+  - Scrape car listings from Cars.com via ScrapeGraph AI
+  - Persist listings in MongoDB (deduped by details_url)
+  - Handle chat queries by retrieving matching listings from the DB
+    and running them through a CrewAI advisor agent (Nebius LLM)
+
+Flow (handle_chat):
+  1. Extract brand keyword from the user query
+  2. Query MongoDB for matching listings
+  3. If no results → scrape seed pages (then re-query)
+  4. Format listings into a prompt and run the CrewAI agent
+  5. Return the agent's answer + the raw car documents
+"""
 
 import os
 import json
@@ -71,6 +86,24 @@ the best options based on the real listings available.
 
 
 def scrape_cars(search_url: str):
+    """
+    Scrape car listings from a single Cars.com search URL using ScrapeGraph AI.
+
+    Skips URLs already recorded in `scraped_pages_collection` so the same page
+    is never scraped twice. Extracted listings are upserted into MongoDB.
+
+    Args:
+        search_url: A valid Cars.com listing or search results URL.
+
+    Returns:
+        (cleaned_docs, upsert_count):
+          - cleaned_docs: list of normalized car dicts
+          - upsert_count: number of new/updated docs written to MongoDB
+
+    Raises:
+        RuntimeError: If SCRAPEGRAPH_API_KEY is missing.
+        ValueError:   If search_url is empty or not http/https.
+    """
     if not SCRAPEGRAPH_API_KEY:
         raise RuntimeError("SCRAPEGRAPH_API_KEY missing in api.env")
 
@@ -196,6 +229,16 @@ def scrape_seed_pages():
 
 
 def format_cars_for_prompt(cars):
+    """
+    Format a list of car dicts into a numbered plain-text list for the LLM prompt.
+
+    Args:
+        cars: List of MongoDB car documents.
+
+    Returns:
+        A newline-separated string of numbered car entries, or a
+        'no matching cars' message if the list is empty.
+    """
     if not cars:
         return "No matching cars found for these filters."
     lines = []
@@ -228,6 +271,11 @@ def _extract_brand_keyword(user_query: str) -> str | None:
 
 
 def _get_nebius_llm() -> LLM:
+    """Instantiate and return a CrewAI LLM backed by Nebius Token Factory.
+
+    Raises:
+        RuntimeError: If NEBIUS_API_KEY is not set in api.env.
+    """
     if not NEBIUS_API_KEY:
         raise RuntimeError("NEBIUS_API_KEY missing in api.env")
 
@@ -239,8 +287,19 @@ def _get_nebius_llm() -> LLM:
 
 def run_crewai_with_nebius(task_description: str) -> str:
     """
-    Run a CrewAI Agent + Task with Nebius LLM for recommendations.
-    - inject relevant context automatically
+    Run a single-agent CrewAI crew to produce a car recommendation answer.
+
+    A Car Advisor Agent is created per call with a one-shot Task.  The
+    task_description already contains the system prompt, user query, and
+    matching car listings, so the agent only needs to reason and respond.
+
+    Args:
+        task_description: Fully assembled prompt string including the system
+                          role, the user's natural-language query, and the
+                          pre-fetched matching listings from MongoDB.
+
+    Returns:
+        The agent's plain-text recommendation as a string.
     """
     llm = _get_nebius_llm()
 
@@ -285,12 +344,28 @@ def run_crewai_with_nebius(task_description: str) -> str:
 
 def handle_chat(user_id: str, user_query: str, max_price=None, city=None, search_url=None):
     """
+    Orchestrate the full chat → recommendation pipeline.
+
     Flow:
-    1. Check DB for matches
-    2. If no matches → auto-scrape all seed pages
-    3. Save to DB
-    4. Re-check DB
-    5. Then run CrewAI agent
+    1. Extract brand keyword from the user query (e.g. 'bmw', 'toyota').
+    2. Query MongoDB for existing listings that match price / city / keyword.
+    3. If nothing found → optionally scrape a custom URL, then scrape all
+       seed pages and reload MongoDB.
+    4. Format matching listings and run the CrewAI advisor agent.
+    5. Log the query/answer to `chat_debug_collection` for review.
+
+    Args:
+        user_id:    Arbitrary identifier for the user (used for debug logging).
+        user_query: Natural-language car request from the user.
+        max_price:  Optional upper price bound (int/float) for DB filtering.
+        city:       Optional city string for regex filtering of the location field.
+        search_url: Optional additional Cars.com URL to scrape before falling
+                    back to seed pages.
+
+    Returns:
+        (answer, cars):
+          - answer: Agent's recommendation string.
+          - cars:   List of matching MongoDB car documents used as context.
     """
     print("user_query:", user_query)
     keyword = _extract_brand_keyword(user_query)

@@ -1,3 +1,17 @@
+"""
+app.py — Streamlit UI for the Startup Idea Validator Agent.
+
+Renders a text-area form where users describe their startup idea. On submission,
+calls `run_validation` from main.py (Google ADK SequentialAgent pipeline) and
+displays the structured validation report with:
+  - Clarified idea (originality, mission, objectives)
+  - Market research (TAM/SAM/SOM, target segments)
+  - Competitor analysis (SWOT, positioning)
+  - Executive summary and recommendations
+
+API keys (Nebius, Tavily) are accepted via sidebar to override env vars.
+"""
+
 import streamlit as st
 import os
 import asyncio

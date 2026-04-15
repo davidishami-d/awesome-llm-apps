@@ -1,3 +1,19 @@
+"""
+prompts.py — System prompt constants for the Startup Idea Validator agents.
+
+Each prompt is used as the `instruction` parameter for a Google ADK LlmAgent:
+
+  IDEA_PROMPT              → IdeaClarifierAgent
+  MARKET_RESEARCH_PROMPT   → MarketResearchAgent
+  COMPETITOR_ANALYSIS_PROMPT → CompetitorAnalysisAgent
+  REPORT_PROMPT            → ReportAgent
+
+The prompts pass session state keys using {placeholder} syntax so the ADK
+runner can inject prior agents' outputs before sending the prompt to the LLM.
+All agents are instructed to return a valid Python dict / JSON object so
+session state can be safely parsed with ast.literal_eval / json.loads.
+"""
+
 IDEA_PROMPT= """
         You are an expert in startup idea validation. The idea is {idea}
         Your task is to help clarify and refine the startup idea based on the provided information.

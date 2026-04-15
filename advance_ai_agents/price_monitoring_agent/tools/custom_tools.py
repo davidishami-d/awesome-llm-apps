@@ -1,3 +1,22 @@
+"""
+tools/custom_tools.py — Custom CrewAI tools for the Price Monitoring Agent.
+
+DecisionTool
+  Compares freshly scraped product data against the previous snapshot and
+  returns True/False to indicate whether a significant change occurred.
+  Stateful: updates `self.previous_data` on each call.
+
+NotifyTool
+  Sends an SMS and WhatsApp alert via Twilio (through send_notification)
+  every time the Notifier Agent invokes it, regardless of whether a change
+  was detected.  Recipient phone numbers default to env vars but can be
+  overridden per-call.
+
+Required env vars (api.env):
+  CLIENT_PHONE_NO      — SMS recipient phone number (E.164 format)
+  CLIENT_WHATSAPP_NO   — WhatsApp recipient number (E.164 format)
+"""
+
 import os
 from crewai.tools import BaseTool
 from typing import Dict, Callable, Optional

@@ -1,3 +1,15 @@
+"""
+app.py — Streamlit UI for the Job Finder Agent.
+
+Provides a sidebar form where the user enters their LinkedIn profile URL and
+Nebius API key. On submission, the app:
+  1. Waits for the Bright Data MCP server to initialise (mcp_server.py)
+  2. Runs the 6-agent analysis pipeline from job_agents.py
+  3. Renders the resulting markdown career report in the main area
+
+nest_asyncio is applied so asyncio.run() works within Streamlit's event loop.
+"""
+
 import streamlit as st
 import asyncio
 import os
@@ -27,6 +39,16 @@ if 'is_analyzing' not in st.session_state:
     st.session_state.is_analyzing = False
 
 async def analyze_profile(linkedin_url: str):
+    """
+    Async wrapper that runs the full agent pipeline and stores the result.
+
+    Waits for the MCP server to finish initialising, then calls run_analysis.
+    Writes the result to st.session_state.analysis_result and clears the
+    loading flag regardless of success or failure.
+
+    Args:
+        linkedin_url: Public LinkedIn profile URL entered by the user.
+    """
     try:
         if not await wait_for_initialization():
             st.error("Failed to initialize MCP server")

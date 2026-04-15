@@ -1,3 +1,21 @@
+"""
+agents.py — Multi-stage deep research workflow for the Deep Researcher Agent.
+
+Architecture (DeepResearcherAgent Workflow):
+  1. Searcher  (ResearchBot-X)   — scrapes the web via ScrapeGraph for sources
+  2. Analyst   (AnalystBot-X)    — synthesizes findings into structured insights
+  3. Writer    (WriterBot-X)     — produces a polished final report (streamed)
+
+The workflow is an Agno `Workflow` subclass. Calling `.run(topic)` chains
+the three agents sequentially and streams the writer's output back to the
+caller.
+
+Public API:
+  run_research(query: str) -> str
+    Convenience wrapper that collects the full streamed report and returns it
+    as a single string.
+"""
+
 import os
 from agno.agent import Agent
 from agno.models.nebius import Nebius
@@ -114,6 +132,19 @@ class DeepResearcherAgent(Workflow):
 
 
 def run_research(query: str) -> str:
+    """
+    Run the full research pipeline and return the completed report as a string.
+
+    This is a convenience wrapper around DeepResearcherAgent.run() that
+    collects all streamed chunks from the Writer agent into a single string,
+    suitable for programmatic use or display in a non-streaming context.
+
+    Args:
+        query: The research topic or question to investigate.
+
+    Returns:
+        The full written report as a markdown-formatted string.
+    """
     agent = DeepResearcherAgent()
     final_report_iterator = agent.run(
         topic=query,

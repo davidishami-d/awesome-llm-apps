@@ -1,3 +1,15 @@
+"""
+app.py — Streamlit UI for the Meeting Assistant Agent.
+
+Accepts a .txt meeting-notes file via file upload, then runs the four-step
+Agno workflow defined in main.py. Streams step-by-step progress events
+(StepStarted, StepCompleted, ParallelExecutionStarted/Completed) in a live
+status widget and renders the final markdown summary inline.
+
+API keys (Nebius, Slack, Linear) can be entered in the sidebar and are
+written into os.environ for the workflow to pick up at runtime.
+"""
+
 import streamlit as st
 import os
 import asyncio
@@ -95,6 +107,19 @@ summary = None
 
 
 async def stream_meeting_summary(file_path, status):
+    """
+    Stream the meeting assistant workflow and update the Streamlit status widget.
+
+    Runs the global `workflow` (defined in main.py) with streaming enabled so
+    that step-level events are surfaced in real time.
+
+    Args:
+        file_path: Path to the uploaded meeting notes .txt file.
+        status:    Active st.status context manager to write progress updates into.
+
+    Returns:
+        Final markdown-formatted summary string from the workflow.
+    """
     # Correct import
     # Correct import
 

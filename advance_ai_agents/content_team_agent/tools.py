@@ -1,3 +1,23 @@
+"""
+tools.py — Data-fetching utilities for the Content Team SEO Workflow.
+
+Three functions used as raw tools by the agents in main.py:
+
+  google_ai_mode_search(query)    — Queries SerpAPI's Google AI Mode engine,
+                                    returns the full result dict (organic results,
+                                    related questions, People Also Ask, etc.)
+
+  google_ai_overview_search(query)— Queries SerpAPI's Google AI Overview engine,
+                                    returns structured AI-generated overview data.
+
+  extract_text_from_url(url)      — Downloads a web page and extracts the main
+                                    article text using trafilatura (falls back to
+                                    a raw HTML parse if trafilatura returns nothing).
+
+Required env var:
+  SERPAPI_API_KEY — SerpAPI key for Google AI Mode and AI Overview engines.
+"""
+
 from serpapi import GoogleSearch
 import os
 from dotenv import load_dotenv

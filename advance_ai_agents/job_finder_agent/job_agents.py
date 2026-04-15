@@ -1,3 +1,22 @@
+"""
+job_agents.py — Multi-agent pipeline for the Job Finder Agent.
+
+Sequential pipeline (all agents use Nebius Token Factory via an OpenAI-compatible
+client pointing at https://api.tokenfactory.nebius.com/v1):
+
+  1. linkedin_agent         — Scrapes and analyses the LinkedIn profile via MCP
+  2. job_suggestions_agent  — Classifies the profile into a primary domain
+                              (e.g. Software Engineering, Design, Product)
+  3. url_generator_agent    — Maps the domain to a Y Combinator job board URL
+  4. Job_search_agent       — Fetches the top 5 job listings from that URL via MCP
+  5. url_parser_agent       — Rewrites auth URLs into direct workatastartup.com links
+  6. summary_agent          — Combines all outputs into a structured career report
+
+Public API:
+  run_analysis(mcp_server, linkedin_url) -> str
+    Runs the full pipeline and returns a markdown career analysis report.
+"""
+
 import os
 import logging
 import asyncio
@@ -12,7 +31,27 @@ from openai import AsyncOpenAI
 
 logger = logging.getLogger(__name__)
 
-async def run_analysis(mcp_server: MCPServer, linkedin_url: str):
+async def run_analysis(mcp_server: MCPServer, linkedin_url: str) -> str:
+    """
+    Run the full 6-agent job-finding pipeline for a LinkedIn profile.
+
+    The pipeline is strictly sequential — each agent's output becomes the
+    next agent's input.  MCP tools (Bright Data) are only available to
+    agents that require web scraping (linkedin_agent, Job_search_agent).
+
+    Args:
+        mcp_server:   Initialised Bright Data MCP server for web scraping.
+        linkedin_url: Public LinkedIn profile URL to analyse.
+
+    Returns:
+        A markdown-formatted career analysis report including: profile
+        summary, top skills, suggested roles, and current job matches with
+        direct apply links.
+
+    Raises:
+        Exception: Re-raises any error encountered during agent execution
+                   so the caller (app.py) can display it to the user.
+    """
     logger.info(f"Starting analysis for LinkedIn URL: {linkedin_url}")
     api_key = os.environ["NEBIUS_API_KEY"]
     base_url = "https://api.tokenfactory.nebius.com/v1" 

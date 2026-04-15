@@ -27,7 +27,7 @@ Uses a 5-agent sequential pipeline:
 1. Clone the Repo
 
 ```bash
-git clone https://github.com/Arindam200/awesome-ai-apps.git
+git clone https://github.com/davidishami-d/awesome-ai-apps.git
 cd advance_ai_agents/trend_analyzer_agent
 ```
 

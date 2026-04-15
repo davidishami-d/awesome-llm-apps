@@ -90,7 +90,7 @@ def main():
     with col1:
         st.title("🤖 Chat with Code ")
     with col3:
-        st.link_button("⭐ Star Repo", "https://github.com/Arindam200/nebius-cookbook")
+        st.link_button("⭐ Star Repo", "https://github.com/davidishami-d/nebius-cookbook")
     with col4:
         if st.button("🗑️ Clear Chat"):
             st.session_state.messages = []

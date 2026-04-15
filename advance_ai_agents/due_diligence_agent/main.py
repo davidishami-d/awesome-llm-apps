@@ -1,3 +1,12 @@
+"""
+main.py — Streamlit UI for the Due Diligence Agent.
+
+Accepts a company website URL and runs the 4-stage AG2 pipeline defined in
+agents.py. Displays live stage progress and renders the final markdown report
+inline. API keys (Nebius + TinyFish) can be entered in the sidebar to
+override environment variables at runtime.
+"""
+
 import os
 import re
 

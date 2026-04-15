@@ -44,7 +44,7 @@ SAYNA_URL="https://api.sayna.ai"
 1. **Clone the repository:**
 
    ```bash
-   git clone https://github.com/Arindam200/awesome-ai-apps.git
+   git clone https://github.com/davidishami-d/awesome-ai-apps.git
    cd awesome-ai-apps/starter_ai_agents/sayna_starter
    ```
 

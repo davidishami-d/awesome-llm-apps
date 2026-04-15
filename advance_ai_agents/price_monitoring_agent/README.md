@@ -62,7 +62,7 @@ CLIENT_PHONE_NO="your_whatsapp_number"
 1. **Clone the repository:**
 
    ```bash
-   git clone https://github.com/Arindam200/awesome-ai-apps.git
+   git clone https://github.com/davidishami-d/awesome-ai-apps.git
    cd advance_ai_agents/price_monitoring_agent
    ```
 

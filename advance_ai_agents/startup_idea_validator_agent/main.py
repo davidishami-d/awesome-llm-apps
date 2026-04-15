@@ -1,3 +1,28 @@
+"""
+main.py — Google ADK agent pipeline for the Startup Idea Validator.
+
+Defines a SequentialAgent (startup_validation_agent) composed of four
+LlmAgent sub-agents that run in order, each writing to the ADK session state:
+
+  1. IdeaClarifierAgent     — originality, mission, objectives → clarified_idea
+  2. MarketResearchAgent    — TAM/SAM/SOM, target segments     → market_research
+  3. CompetitorAnalysisAgent— SWOT, positioning, competitors   → competitor_analysis
+  4. ReportAgent            — full validation report           → validation_report
+
+All agents use Nebius Token Factory (Qwen3-235B) via LiteLlm.
+MarketResearchAgent and CompetitorAnalysisAgent also have access to Tavily
+web search (max 3 results, basic depth) via LangchainTool.
+
+Public API:
+  run_validation(idea: str) -> str
+    Runs the full pipeline, extracts session state, and returns a structured
+    markdown summary.
+
+Required env vars:
+  NEBIUS_API_KEY  — Nebius Token Factory key
+  TAVILY_API_KEY  — Tavily Search API key
+"""
+
 import asyncio
 import prompts
 import os
@@ -91,8 +116,21 @@ APP_NAME = "startup_validator"
 USER_ID = "arindam_1729"
 SESSION_ID = "startup_validation_session"
 
-async def run_validation(idea: str):
+async def run_validation(idea: str) -> str:
+    """
+    Run the full 4-agent startup validation pipeline for a given idea.
 
+    Creates a fresh ADK in-memory session, injects the idea as initial state,
+    and runs the SequentialAgent. After completion, reads structured output
+    from session state and formats a human-readable markdown summary.
+
+    Args:
+        idea: Free-text description of the startup idea to validate.
+
+    Returns:
+        A markdown-formatted string containing: validation summary, key market
+        insights, competitive positioning, and the full validation report.
+    """
     initial_state = {"idea": idea}
     session_service = InMemorySessionService()
     await session_service.create_session(app_name=APP_NAME, user_id=USER_ID, session_id=SESSION_ID, state=initial_state)

@@ -24,7 +24,7 @@ A powerful calendar management assistant built using Agno framework that helps u
 1. Clone the repository
 
 ```bash
-  git clone https://github.com/Arindam200/awesome-ai-apps.git
+  git clone https://github.com/davidishami-d/awesome-ai-apps.git
 
   cd awesome-ai-apps/simple_ai_agents/cal_scheduler_agent
 ```

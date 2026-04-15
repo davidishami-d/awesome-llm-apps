@@ -1,7 +1,17 @@
+"""
+app.py — Streamlit UI for the Car Finder Agent.
 
+Provides a dark-themed chat interface where users describe their car
+requirements in natural language. The app:
+  - Accepts Nebius and ScrapeGraph API keys via the sidebar
+  - Routes each user message through `handle_chat` (agent.py)
+  - Displays the AI recommendation alongside expandable car cards
+    (image, price, mileage, location, listing link)
+  - Shows live MongoDB stats (total records, health) in the sidebar
+"""
 
 import streamlit as st
-from agent import handle_chat  
+from agent import handle_chat
 from db import cars_collection, check_db_health
 from dotenv import load_dotenv
 import os

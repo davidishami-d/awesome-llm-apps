@@ -49,7 +49,7 @@ A comprehensive AI-powered hotel search and discovery application built with Str
 1. **Clone the repository**:
 
    ```bash
-   git clone https://github.com/Arindam200/awesome-ai-apps.git
+   git clone https://github.com/davidishami-d/awesome-ai-apps.git
    cd mcp_ai_agents/hotel_finder_agent
    ```
 

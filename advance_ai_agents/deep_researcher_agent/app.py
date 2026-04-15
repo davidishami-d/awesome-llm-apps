@@ -1,3 +1,14 @@
+"""
+app.py — Streamlit UI for the Deep Researcher Agent.
+
+Renders a chat interface with a three-phase status display:
+  Phase 1: Researching  — Searcher agent scrapes the web
+  Phase 2: Analyzing    — Analyst agent synthesizes findings
+  Phase 3: Writing      — Writer agent streams the final report
+
+API keys (Nebius + ScrapeGraph) are accepted via the sidebar at runtime.
+"""
+
 import streamlit as st
 from agents import DeepResearcherAgent
 import time

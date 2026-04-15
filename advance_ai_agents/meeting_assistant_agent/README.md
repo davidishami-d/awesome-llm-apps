@@ -27,7 +27,7 @@ meeting_assistant_agent
 1. Clone the repository:
 
    ```bash
-   git clone https://github.com/Arindam200/awesome-ai-apps.git
+   git clone https://github.com/davidishami-d/awesome-ai-apps.git
    cd advance_ai_agents/meeting_assistant_agent
    ```
 

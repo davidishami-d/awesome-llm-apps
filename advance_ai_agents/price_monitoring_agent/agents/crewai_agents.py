@@ -1,3 +1,25 @@
+"""
+agents/crewai_agents.py — CrewAI agent pipeline for the Price Monitoring Agent.
+
+Three-agent pipeline, executed on each monitoring cycle:
+
+  1. Scraper Agent    — Uses ScrapeGraph AI to pull live product data
+                        (title, price, availability, rating, image_url, …)
+  2. Decision Agent   — Compares new vs. previous data to flag changes
+  3. Notifier Agent   — Sends SMS/WhatsApp alert on every scrape cycle
+
+Product data is persisted in `product_data.json` (keyed by URL) so the next
+run can compare against the most recent state.
+
+Public API:
+  run_agents(product_url, previous_data=None) -> dict
+    Runs the full crew for one product URL and returns the latest scraped data.
+
+Required env vars (api.env):
+  NEBIUS_API_KEY       — Nebius Token Factory key
+  SCRAPEGRAPH_API_KEY  — ScrapeGraph AI key
+"""
+
 import os
 import json
 from dotenv import load_dotenv
@@ -8,7 +30,14 @@ from tools.custom_tools import DecisionTool, NotifyTool
 
 PRODUCT_DATA_FILE = "product_data.json"
 
+
 class NebiusLLM:
+    """Thin callable wrapper around LiteLLM for Nebius Token Factory inference.
+
+    CrewAI's `llm` parameter accepts any callable(prompt) -> str, so this
+    class adapts LiteLLM's completion API to that interface.
+    """
+
     def __init__(self, api_key, model="nebius/Qwen/Qwen3-14B"):
         self.api_key = api_key
         self.model = model
@@ -30,6 +59,7 @@ class NebiusLLM:
 
 
 def load_json(file_path, default_value):
+    """Load a JSON file, returning `default_value` if missing or malformed."""
     if os.path.exists(file_path):
         try:
             with open(file_path, "r") as f:
@@ -40,11 +70,13 @@ def load_json(file_path, default_value):
 
 
 def save_json(file_path, data):
+    """Atomically write `data` to `file_path` as pretty-printed JSON."""
     with open(file_path, "w") as f:
         json.dump(data, f, indent=2)
 
 
 def generate_message(data):
+    """Build a human-readable alert string from a scraped product data dict."""
     return (
         f"{data.get('title', 'Unknown Product')} is now "
         f"{data.get('availability', 'Unknown')} at price "
@@ -53,6 +85,19 @@ def generate_message(data):
 
 
 def run_agents(product_url, previous_data=None):
+    """
+    Execute the three-agent price monitoring crew for a single product URL.
+
+    Args:
+        product_url:   Full product page URL (must start with http:// or https://).
+        previous_data: Optional dict of the last known product state for this URL.
+                       If None, the persisted value from product_data.json is used.
+
+    Returns:
+        A dict with the latest scraped product data (title, current_price,
+        availability, rating, image_url, …).  Returns {"error": ...} if the
+        URL is invalid or API keys are missing.
+    """
     load_dotenv("api.env")
 
     if not product_url or not product_url.startswith(("http://", "https://")):

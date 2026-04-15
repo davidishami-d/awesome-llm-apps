@@ -1,4 +1,33 @@
-"""Temporal workflow runtime for Ops Sentinel."""
+"""
+workflow_runtime.py — Temporal activities and workflow for Ops Sentinel.
+
+Activities (each is a single, independently-retryable unit of work):
+  inspect_services_activity(filter_token)  — Lists Docker containers, optionally
+                                             filtered by status or name.
+  health_overview_activity(service_name)   — Reports CPU/memory health for one or
+                                             all running services.
+  collect_logs_activity(service_name, n)   — Returns the last N log lines for a
+                                             named service.
+  recycle_service_activity(service_name)   — Restarts a named Docker container.
+  build_execution_plan_activity(request)   — Calls Nebius LLM (via AWS Strands) to
+                                             convert a natural-language request into
+                                             a comma-separated action plan string.
+                                             e.g. "restart redis" → "recycle:redis,health:redis"
+
+OPS_ACTIVITIES  — list of all activity functions, registered with the Temporal worker.
+
+OpsSentinelWorkflow — @workflow.defn class:
+  run(user_request) — Builds the execution plan, then dispatches each step as an
+                      activity. Returns a newline-separated string of all outputs.
+  _run_step(step)   — Parses a single "action[:arg1[:arg2]]" token and calls the
+                      corresponding activity.
+
+Action syntax supported by _run_step:
+  inspect[:filter]        — filter by status (running/stopped/…) or name
+  health[:service]        — health for one service or all running services
+  logs:service[:lines]    — tail N lines (default 100)
+  recycle:service         — restart the named container
+"""
 
 import logging
 import sys
@@ -17,6 +46,22 @@ logger = logging.getLogger(__name__)
 
 @activity.defn
 async def inspect_services_activity(filter_token: str = None) -> str:
+    """
+    List Docker containers, optionally filtered by status or name.
+
+    Args:
+        filter_token: Optional filter string. Status values ('running', 'stopped',
+                      'paused', 'exited', 'restarting') filter by container state;
+                      any other string filters by container name substring.
+
+    Returns:
+        Formatted multi-line string listing matched containers with summaries.
+        Returns a 'no services' message if no containers match the filter.
+
+    Raises:
+        RuntimeUnavailableError: If the Docker daemon is unreachable.
+        ApplicationError (non_retryable): On unexpected errors.
+    """
     from ops_sentinel.runtime_gateway import OpsRuntimeGateway, RuntimeUnavailableError
 
     activity.logger.info("Inspecting services with filter token: %s", filter_token)
@@ -47,6 +92,21 @@ async def inspect_services_activity(filter_token: str = None) -> str:
 
 @activity.defn
 async def health_overview_activity(service_name: str = None) -> str:
+    """
+    Return CPU/memory health information for one or all running containers.
+
+    Args:
+        service_name: If provided, report health for this specific container.
+                      If None, report health for all currently running containers.
+
+    Returns:
+        Formatted health report string. Includes a healthy/total summary when
+        reporting on all services.
+
+    Raises:
+        ApplicationError (non_retryable): If the named service does not exist.
+        RuntimeUnavailableError: If the Docker daemon is unreachable.
+    """
     from ops_sentinel.runtime_gateway import OpsRuntimeGateway, RuntimeUnavailableError, ServiceMissingError
 
     activity.logger.info("Generating health overview for %s", service_name or "all running")
@@ -80,6 +140,21 @@ async def health_overview_activity(service_name: str = None) -> str:
 
 @activity.defn
 async def collect_logs_activity(service_name: str, lines: int = 100) -> str:
+    """
+    Retrieve the tail of a container's log output.
+
+    Args:
+        service_name: Name of the Docker container to fetch logs from.
+        lines:        Number of log lines to return (default: 100).
+
+    Returns:
+        Formatted string with a header and the log content.
+        Returns a 'no log output' message if the container has no logs.
+
+    Raises:
+        ApplicationError (non_retryable): If the named service does not exist.
+        RuntimeUnavailableError: If the Docker daemon is unreachable.
+    """
     from ops_sentinel.runtime_gateway import OpsRuntimeGateway, RuntimeUnavailableError, ServiceMissingError
 
     activity.logger.info("Collecting logs for %s with %s lines", service_name, lines)
@@ -99,6 +174,21 @@ async def collect_logs_activity(service_name: str, lines: int = 100) -> str:
 
 @activity.defn
 async def recycle_service_activity(service_name: str) -> str:
+    """
+    Restart a named Docker container.
+
+    Args:
+        service_name: Name of the container to restart.
+
+    Returns:
+        Success message if the container restarted and is now running,
+        or a warning message if the restart command was issued but the
+        container is not in a running state after the operation.
+
+    Raises:
+        ApplicationError (non_retryable): If the named service does not exist.
+        RuntimeUnavailableError: If the Docker daemon is unreachable.
+    """
     from ops_sentinel.runtime_gateway import OpsRuntimeGateway, RuntimeUnavailableError, ServiceMissingError
 
     activity.logger.info("Recycling service %s", service_name)
@@ -118,6 +208,21 @@ async def recycle_service_activity(service_name: str) -> str:
 
 @activity.defn
 async def build_execution_plan_activity(user_request: str) -> str:
+    """
+    Use an LLM (Nebius via AWS Strands) to translate a natural-language request
+    into a comma-separated action plan string.
+
+    The planner is given strict output format rules. Valid action tokens are:
+      inspect[:filter], health[:service], logs:service[:lines], recycle:service
+
+    Falls back to "inspect" if the LLM fails or returns an oversized response.
+
+    Args:
+        user_request: Natural-language ops request, e.g. "restart redis and check health".
+
+    Returns:
+        Comma-separated action plan string, e.g. "recycle:redis,health:redis".
+    """
     from config import NEBIUS_API_KEY, NEBIUS_MODEL_ID
     from strands import Agent
     from strands.models.litellm import LiteLLMModel

@@ -72,7 +72,7 @@ GOOGLE_API_KEY=<your-google-ai-studio-api-key>
 1. **Clone the repository:**
 
    ```bash
-   git clone https://github.com/Arindam200/awesome-llm-apps.git
+   git clone https://github.com/davidishami-d/awesome-llm-apps.git
    cd awesome-llm-apps/voice_agents/livekit_gemini_agents
    ```
 
@@ -136,11 +136,11 @@ livekit_gemini_agents/
 
 ## 🤝 Contributing
 
-Contributions are welcome! Please feel free to submit a Pull Request. See [CONTRIBUTING.md](https://github.com/Arindam200/awesome-llm-apps/blob/main/CONTRIBUTING.md) for details.
+Contributions are welcome! Please feel free to submit a Pull Request. See [CONTRIBUTING.md](https://github.com/davidishami-d/awesome-llm-apps/blob/main/CONTRIBUTING.md) for details.
 
 ## 📄 License
 
-This project is licensed under the MIT License — see the [LICENSE](https://github.com/Arindam200/awesome-llm-apps/blob/main/LICENSE) file for details.
+This project is licensed under the MIT License — see the [LICENSE](https://github.com/davidishami-d/awesome-llm-apps/blob/main/LICENSE) file for details.
 
 ## 🙏 Acknowledgments
 

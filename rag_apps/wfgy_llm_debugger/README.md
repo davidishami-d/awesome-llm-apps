@@ -146,7 +146,7 @@ For other OpenAI compatible endpoints you can point `OPENAI_BASE_URL` to the cor
 1. **Clone the repository:**
 
    ```bash
-   git clone https://github.com/Arindam200/awesome-llm-apps.git
+   git clone https://github.com/davidishami-d/awesome-llm-apps.git
    cd awesome-llm-apps/rag_apps/wfgy_llm_debugger
    ```
 
@@ -237,7 +237,7 @@ An `assets/` folder can be added later for GIFs or screenshots if desired.
 Contributions and feedback are welcome.
 If you would like to tweak the prompt, add more examples, or extend the debugger to other providers, feel free to open an issue or submit a PR.
 
-Please see the main repository’s [CONTRIBUTING.md](https://github.com/Arindam200/awesome-llm-apps/blob/main/CONTRIBUTING.md) for detailed guidelines.
+Please see the main repository’s [CONTRIBUTING.md](https://github.com/davidishami-d/awesome-llm-apps/blob/main/CONTRIBUTING.md) for detailed guidelines.
 
 ---
 
@@ -245,7 +245,7 @@ Please see the main repository’s [CONTRIBUTING.md](https://github.com/Arindam2
 
 This project follows the license of the parent repository and the upstream WFGY project:
 
-* awesome-llm-apps: [MIT License](https://github.com/Arindam200/awesome-llm-apps/blob/main/LICENSE)
+* awesome-llm-apps: [MIT License](https://github.com/davidishami-d/awesome-llm-apps/blob/main/LICENSE)
 * WFGY / Problem Map content: MIT licensed in the original repo
 
 ---

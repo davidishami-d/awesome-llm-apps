@@ -32,7 +32,7 @@ A fast OCR-based document and image processing app powered by Nebius Token Facto
 1. Clone the repository:
 
 ```bash
-git clone https://github.com/Arindam200/awesome-ai-apps.git
+git clone https://github.com/davidishami-d/awesome-ai-apps.git
 cd rag_apps/gemma3_ocr
 ```
 

@@ -1,3 +1,17 @@
+"""
+db.py — MongoDB connection and data-access helpers for the Car Finder Agent.
+
+Collections:
+  cars_listings      — scraped car documents, deduped on `details_url`
+  chat_debug         — raw query/answer log for debugging agent responses
+  scraped_pages      — tracks which Cars.com URLs have already been scraped
+                       so they are never re-scraped within a session
+
+Unique indexes are created on startup:
+  cars_listings.details_url  — prevents duplicate car entries
+  scraped_pages.url          — prevents re-scraping the same search URL
+"""
+
 import os
 from dotenv import load_dotenv
 from pymongo import MongoClient

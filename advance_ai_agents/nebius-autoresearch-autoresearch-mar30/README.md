@@ -63,10 +63,10 @@ advance_ai_agents/nebius-autoresearch-autoresearch-mar30/
 
 ### 1. Clone and install
 
-From the [awesome-ai-apps](https://github.com/Arindam200/awesome-ai-apps) repo root (or your fork):
+From the [awesome-ai-apps](https://github.com/davidishami-d/awesome-ai-apps) repo root (or your fork):
 
 ```bash
-git clone https://github.com/Arindam200/awesome-ai-apps.git
+git clone https://github.com/davidishami-d/awesome-ai-apps.git
 cd awesome-ai-apps/advance_ai_agents/nebius-autoresearch-autoresearch-mar30
 pip install -r requirements.txt
 ```

@@ -27,7 +27,7 @@ The application requires the following environment variable. You can create a `.
 1.  Clone this repository.
 
     ```bash
-    git clone "https://github.com/Arindam200/awesome-ai-apps.git
+    git clone "https://github.com/davidishami-d/awesome-ai-apps.git
 
     cd starter_ai_agents/aws_strands_starter
     ```

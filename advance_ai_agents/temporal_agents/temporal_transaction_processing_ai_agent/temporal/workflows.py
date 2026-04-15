@@ -1,4 +1,29 @@
-"""Temporal workflows for transaction processing with enhanced state management and resilience."""
+"""
+temporal/workflows.py — Temporal workflow for AI-driven transaction fraud detection.
+
+TransactionProcessingWorkflow (@workflow.defn) executes an 8-step pipeline:
+
+  1. generate_embedding          — Vectorise the transaction for similarity search
+  2. search_similar_transactions — Find historical precedents in Couchbase vector index
+  3. apply_business_rules        — Compliance checks (amount limits, blacklists, etc.)
+  4. analyze_transaction_with_ai — LLM-based fraud decision (approve/reject/escalate)
+  5. [conditional] human_review  — Wait up to 7 days for human signal if escalated
+  6. save_decision                — Persist the final decision to Couchbase
+  7. update_transaction_status    — Mark the original transaction approved/rejected/pending_review
+
+State management:
+  WorkflowExecutionState tracks the current stage, embedding, similar transactions,
+  decision result, and error history across retries for full observability.
+
+Signals & Queries:
+  human_review_complete(decision) — Signal handler for human reviewer approval/rejection.
+  get_state()                     — Query handler returning current workflow state as dict.
+
+Compensation:
+  On any unhandled exception the workflow marks the transaction as 'failed'
+  in Couchbase before re-raising an ApplicationError to fail the workflow
+  cleanly in Temporal.
+"""
 
 import logging
 from datetime import timedelta

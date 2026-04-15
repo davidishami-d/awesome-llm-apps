@@ -22,7 +22,7 @@ A powerful AI research crew built with CrewAI that leverages multiple specialize
 1. Clone the repository:
 
 ```bash
-git clone https://github.com/Arindam200/awesome-ai-apps.git
+git clone https://github.com/davidishami-d/awesome-ai-apps.git
 cd starter_ai_agents/crewai_starter
 ```
 

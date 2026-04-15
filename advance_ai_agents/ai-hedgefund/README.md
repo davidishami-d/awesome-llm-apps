@@ -102,7 +102,7 @@ SERPER_API_KEY=your_serper_api_key_here
 
 ```bash
 # Clone the repository
-git clone https://github.com/Arindam200/awesome-ai-apps.git
+git clone https://github.com/davidishami-d/awesome-ai-apps.git
 cd advance_ai_agents/ai-hedgefund
 
 # Install dependencies

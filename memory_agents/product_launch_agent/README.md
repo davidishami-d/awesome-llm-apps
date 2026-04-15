@@ -29,7 +29,7 @@ A powerful AI-powered competitive intelligence tool that analyzes competitor pro
 1. **Clone the repository:**
 
 ```bash
-git clone https://github.com/Arindam200/awesome-ai-apps.git
+git clone https://github.com/davidishami-d/awesome-ai-apps.git
 cd memory_agents/product_launch_agent
 ```
 

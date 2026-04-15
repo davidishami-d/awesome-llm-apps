@@ -44,7 +44,7 @@ TAGS: due-diligence, multi-agent, web-scraping, tinyfish, parallel-agents, resea
 1. Clone and navigate to the folder:
 
    ```bash
-   git clone https://github.com/Arindam200/awesome-ai-apps.git
+   git clone https://github.com/davidishami-d/awesome-ai-apps.git
    cd awesome-ai-apps/advance_ai_agents/due_diligence_agent
    ```
 

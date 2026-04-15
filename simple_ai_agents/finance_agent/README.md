@@ -29,7 +29,7 @@ A powerful AI-powered finance agent built with the Agno framework that provides 
 ### 1. Clone the Repository
 
 ```bash
-git clone https://github.com/Arindam200/awesome-ai-apps.git
+git clone https://github.com/davidishami-d/awesome-ai-apps.git
 cd awesome-ai-apps/simple_ai_agents/finance_agent
 ```
 
@@ -151,7 +151,7 @@ We welcome contributions! To contribute to this project:
 
 ## 📄 License
 
-This project is part of the [Awesome AI Apps](https://github.com/Arindam200/awesome-ai-apps) collection and is licensed under the MIT License.
+This project is part of the [Awesome AI Apps](https://github.com/davidishami-d/awesome-ai-apps) collection and is licensed under the MIT License.
 
 ## 🙏 Acknowledgments
 

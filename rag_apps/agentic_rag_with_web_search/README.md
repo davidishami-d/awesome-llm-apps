@@ -56,7 +56,7 @@ The system uses a sequential CrewAI process:
 
 1.  **Clone the repository**:
     ```bash
-    git clone https://github.com/Arindam200/awesome-ai-apps.git
+    git clone https://github.com/davidishami-d/awesome-ai-apps.git
     cd rag_apps/agentic_rag_with_web_search
     ```
 
@@ -118,7 +118,7 @@ The core logic is defined in `crews.py` and `qdrant_tool.py`.
 
 ## 🤝 Contributing
 
-Contributions, issues, and feature requests are welcome! Feel free to check the [issues page](https://github.com/Arindam200/awesome-ai-apps/issues).
+Contributions, issues, and feature requests are welcome! Feel free to check the [issues page](https://github.com/davidishami-d/awesome-ai-apps/issues).
 
 ## 📜 License
 

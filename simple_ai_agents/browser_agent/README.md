@@ -24,7 +24,7 @@ In this example, the agent is instructed to:
 1.  **Clone the repository:**
 
     ```bash
-    git clone https://github.com/Arindam200/awesome-ai-apps
+    git clone https://github.com/davidishami-d/awesome-ai-apps
     cd simple_ai_agents/browser_agent
     ```
 

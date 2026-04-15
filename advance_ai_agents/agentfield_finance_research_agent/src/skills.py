@@ -29,7 +29,6 @@ def _df_to_records(df) -> dict:
     except Exception:
         return df.to_dict()
 
-
 @app.skill()
 async def validate_ticker(ticker: str) -> dict:
     """

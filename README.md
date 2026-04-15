@@ -4,7 +4,7 @@
 
 # Awesome AI Apps [![Awesome](https://awesome.re/badge.svg)](https://awesome.re)
 
-<a href="https://trendshift.io/repositories/14662" target="_blank"><img src="https://trendshift.io/api/badge/repositories/14662" alt="Arindam200%2Fawesome-ai-apps | Trendshift" style="width: 250px; height: 55px;" width="250" height="55"/></a>
+<a href="https://trendshift.io/repositories/14662" target="_blank"><img src="https://trendshift.io/api/badge/repositories/14662" alt="davidishami-d%2Fawesome-ai-apps | Trendshift" style="width: 250px; height: 55px;" width="250" height="55"/></a>
 
 </div>
 
@@ -354,7 +354,7 @@ Get easy-to-follow weekly tutorials and deep dives on AI, LLMs, and agent framew
 1. **Clone the repository**
 
    ```bash
-   git clone https://github.com/Arindam200/awesome-ai-apps.git
+   git clone https://github.com/davidishami-d/awesome-ai-apps.git
    cd awesome-ai-apps
    ```
 
@@ -395,7 +395,7 @@ Get easy-to-follow weekly tutorials and deep dives on AI, LLMs, and agent framew
 
 We welcome contributions from the community! Here's how you can help:
 
-- 🐛 **Report bugs** or suggest improvements via [GitHub Issues](https://github.com/Arindam200/awesome-ai-apps/issues)
+- 🐛 **Report bugs** or suggest improvements via [GitHub Issues](https://github.com/davidishami-d/awesome-ai-apps/issues)
 - 💡 **Add new projects** - Submit your own AI agent examples
 - 📝 **Improve documentation** - Help make projects more accessible
 - 🔧 **Fix issues** - Contribute code improvements and bug fixes
@@ -418,7 +418,7 @@ This repository is licensed under the [MIT License](./LICENSE). Feel free to use
 This project is actively maintained by:
 
 <p align="center">
-  <a href="https://github.com/Arindam200" title="Arindam Majumder">
+  <a href="https://github.com/davidishami-d" title="Arindam Majumder">
     <img src="https://avatars.githubusercontent.com/u/109217591?s=128&v=4" width="72" height="72" alt="Arindam Majumder" style="border-radius: 50%;" />
   </a>
   &nbsp;&nbsp;&nbsp;
@@ -433,7 +433,7 @@ This project is actively maintained by:
 
 <p align="center">
   <sub>
-    <a href="https://github.com/Arindam200">Arindam Majumder</a>
+    <a href="https://github.com/davidishami-d">Arindam Majumder</a>
     &nbsp;·&nbsp;
     <a href="https://github.com/shivaylamba">Shivay Lamba</a>
     &nbsp;·&nbsp;
@@ -445,4 +445,4 @@ For any questions, suggestions, or contributions, feel free to reach out to the 
 
 ## Thank You for the Support! 🙏
 
-[![Star History Chart](https://api.star-history.com/svg?repos=Arindam200/awesome-ai-apps&type=Date)](https://www.star-history.com/#Arindam200/awesome-ai-apps&Date)
+[![Star History Chart](https://api.star-history.com/svg?repos=davidishami-d/awesome-ai-apps&type=Date)](https://www.star-history.com/#davidishami-d/awesome-ai-apps&Date)

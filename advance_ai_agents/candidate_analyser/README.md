@@ -61,7 +61,7 @@
 ### 1. Clone the Repository
 
 ```bash
-git clone https://github.com/Arindam200/awesome-ai-apps.git
+git clone https://github.com/davidishami-d/awesome-ai-apps.git
 cd advance_ai_agents/candidate_analyser
 ```
 

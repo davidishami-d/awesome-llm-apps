@@ -1,3 +1,28 @@
+"""
+app/agents.py — LangGraph ReAct agents and data-gathering tools for the Smart GTM Agent.
+
+Data tools:
+  run_smartcrawler(url)           — Deep-crawls a company URL via ScrapeGraph AI
+                                    (up to 5 pages, depth 2) and summarises with LLM.
+  run_searchscraper(overview)     — Runs two targeted competitor searches using
+                                    ScrapeGraph SearchScraper and formats results.
+  company_market_tool(url)        — Combines both tools; result is saved to SQLite.
+  generate_full_company_report(url) — Full report: crawler + searchscraper, saved to DB.
+
+LangGraph ReAct agents (all use company_market_tool):
+  research_agent  — Company overview, funding, industry, competitors, trends
+  gtm_agent       — Full GTM playbook (ICP, messaging, pricing, channels, KPIs)
+  channel_agent   — Distribution & channel strategy with risks/dependencies
+
+SQLite helpers (company_data.db):
+  save_to_db, fetch_all_data, fetch_reports_by_url,
+  fetch_latest_by_feature, assemble_cached_combined
+
+Required env vars (api.env):
+  SMARTCRAWLER_API_KEY — ScrapeGraph Smart Crawler key
+  NEBIUS_API_KEY       — Nebius Token Factory key
+"""
+
 import os
 import json
 import sqlite3
@@ -100,7 +125,10 @@ def run_smartcrawler(url: str) -> str:
 
 
 def extract_company_name(url: str) -> str:
-    """URL se simple company name extract kare"""
+    """Extract a human-readable company name from a URL.
+
+    e.g. 'https://www.stripe.com/about' → 'Stripe'
+    """
     import re
 
     match = re.search(r"https?://(?:www\.)?([^/]+)", url)
@@ -228,6 +256,18 @@ def run_searchscraper(company_overview: str) -> str:
 
 
 def save_to_db(url: str, feature: str, content: str, db_path="company_data.db"):
+    """
+    Persist a report to the `reports` table in the SQLite database.
+
+    Creates the table if it does not exist. Empty content is replaced with a
+    placeholder so the row is always written (avoids silent data loss).
+
+    Args:
+        url:     Company URL that was researched.
+        feature: Label for the type of report (e.g. 'smartcrawler', 'gtm', 'full_report').
+        content: Markdown-formatted report text.
+        db_path: SQLite file path (default: company_data.db in the working dir).
+    """
     if not content.strip():
         content = "No content generated."
     conn = sqlite3.connect(db_path)
@@ -251,6 +291,7 @@ def save_to_db(url: str, feature: str, content: str, db_path="company_data.db"):
 
 
 def fetch_all_data(db_path="company_data.db") -> List[tuple]:
+    """Return all report rows (id, url, feature, created_at) ordered newest first."""
     conn = sqlite3.connect(db_path)
     cursor = conn.cursor()
     cursor.execute("SELECT id, url, feature, created_at FROM reports ORDER BY id DESC")
@@ -280,6 +321,7 @@ def fetch_reports_by_url(
 def fetch_latest_by_feature(
     url: str, feature: str, db_path: str = "company_data.db"
 ) -> str | None:
+    """Return the most recent report content for a (url, feature) pair, or None."""
     conn = sqlite3.connect(db_path)
     cursor = conn.cursor()
     cursor.execute(
@@ -407,6 +449,12 @@ Include a short **Risks & Dependencies** section covering channel risks and miti
 
 
 def report_agent(state: Dict[str, Any]) -> Dict[str, Any]:
+    """
+    LangGraph node that saves the accumulated agent messages to SQLite.
+
+    Guards against double-execution with an `already_called` flag in state.
+    Concatenates all message content and writes a single DB row.
+    """
     if state.get("already_called"):
         return state
     state["already_called"] = True
@@ -421,6 +469,19 @@ def report_agent(state: Dict[str, Any]) -> Dict[str, Any]:
 
 
 def generate_full_company_report(url: str) -> str:
+    """
+    Generate and persist a combined SmartCrawler + SearchScraper company report.
+
+    Runs both data-gathering tools sequentially. The SmartCrawler extracts
+    structured company data; the SearchScraper finds similar/competing
+    companies. Results are joined and saved to the DB under feature='full_report'.
+
+    Args:
+        url: Target company website URL.
+
+    Returns:
+        Markdown-formatted full company research report string.
+    """
     smartcrawler_data = run_smartcrawler(url)
     print(f"[Report] SmartCrawler done for {url}")
 

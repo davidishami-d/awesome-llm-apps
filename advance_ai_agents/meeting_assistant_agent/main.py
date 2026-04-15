@@ -1,3 +1,26 @@
+"""
+main.py — Agno workflow definition for the Meeting Assistant Agent.
+
+Defines a four-step workflow that processes meeting notes end-to-end:
+
+  Step 1  meeting_transcription_task — Reads raw notes from a file,
+          writes a clean summary to ./meeting_summary.md
+
+  Step 2  [PARALLEL]
+    slack_notification_task — Posts a formatted recap to #agent-chat
+    linear_task             — Creates actionable tasks in Linear
+
+  Step 3  summary_task — Produces a final markdown summary combining all
+          decisions, assigned tasks, and next steps
+
+All agents share the same Nebius model (moonshotai/Kimi-K2-Instruct).
+
+Required env vars (see .env.example):
+  NEBIUS_API_KEY   — Nebius Token Factory inference key
+  SLACK_BOT_TOKEN  — Slack bot OAuth token (xoxb-...)
+  LINEAR_API_KEY   — Linear personal API key
+"""
+
 import os
 from typing import AsyncIterator, Iterator
 from agno.agent import Agent

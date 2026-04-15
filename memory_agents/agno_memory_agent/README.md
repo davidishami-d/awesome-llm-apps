@@ -22,7 +22,7 @@ A demonstration of AI agents with persistent memory capabilities using the Agno 
 1. Clone the repository and navigate to the project directory:
 
 ```bash
-git clone https://github.com/Arindam200/awesome-ai-apps.git
+git clone https://github.com/davidishami-d/awesome-ai-apps.git
 cd simple_ai_agents/memory_agent
 ```
 

@@ -1,3 +1,17 @@
+"""
+app.py — FastAPI application entry point for the Finance Service Agent.
+
+Wires together:
+  - CORS middleware (allow-all origins for local dev)
+  - Redis cache lifecycle (initialised / closed via `lifespan`)
+  - Stock data routes  (/stock/*)  — raw yfinance data endpoints
+  - Agent routes       (/agent/*)  — AI-powered analysis endpoints
+
+Run with:
+    uvicorn app:app --reload
+or via Docker Compose (see docker-compose.yml).
+"""
+
 from fastapi import FastAPI, Request, Depends
 from fastapi.middleware.cors import CORSMiddleware
 from utils.redisCache import lifespan, get_cache

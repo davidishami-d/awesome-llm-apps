@@ -50,7 +50,7 @@ An intelligent AI chat application that automatically routes queries between cos
 ### 1. Clone the Repository
 
 ```bash
-git clone https://github.com/Arindam200/awesome-llm-apps.git
+git clone https://github.com/davidishami-d/awesome-llm-apps.git
 cd awesome-llm-apps/simple_ai_agents/llm_router
 ```
 
@@ -268,7 +268,7 @@ We welcome contributions! To contribute:
 
 ## 📄 License
 
-This project is part of the [Awesome AI Apps](https://github.com/Arindam200/awesome-llm-apps) collection and is licensed under the MIT License.
+This project is part of the [Awesome AI Apps](https://github.com/davidishami-d/awesome-llm-apps) collection and is licensed under the MIT License.
 
 ## 🙏 Acknowledgments
 

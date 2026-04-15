@@ -1,3 +1,32 @@
+"""
+agent.py — 5-agent AI trend analysis pipeline for the Trend Analyzer Agent.
+
+Sequential pipeline (Google ADK SequentialAgent — AIPipelineAgent):
+
+  1. ExaAgent        — Searches Twitter/X for the latest AI news and LLM launches
+                       (last 30 days, top 10 results via Exa)
+  2. TavilyAgent     — Fetches AI benchmarks and statistics from artificialanalysis.ai
+                       (advanced search, past week via Tavily)
+  3. SummaryAgent    — Combines Exa + Tavily results into a structured markdown summary
+  4. FirecrawlAgent  — Scrapes Nebius Token Factory homepage for available models/pricing
+  5. AnalysisAgent   — Cross-references the summary with Nebius model offerings and
+                       recommends the best-fit models (Llama-3.1-Nemotron-Ultra-253B)
+
+All agents write to ADK session state via `output_key`. AnalysisAgent reads
+`final_summary`, `exa_results`, `tavily_results`, and `firecrawl_content`.
+
+Run via ADK CLI:
+    adk run analyzer_agent
+    adk web  (opens the dev UI)
+
+Required env vars:
+  NEBIUS_API_KEY    — Nebius Token Factory key
+  NEBIUS_API_BASE   — Nebius API base URL
+  EXA_API_KEY       — Exa search key
+  TAVILY_API_KEY    — Tavily search key
+  FIRECRAWL_API_KEY — Firecrawl key
+"""
+
 from google.adk.agents.sequential_agent import SequentialAgent
 from google.adk.agents.llm_agent import LlmAgent
 from google.adk.sessions import InMemorySessionService
@@ -13,7 +42,6 @@ from firecrawl import FirecrawlApp
 from dotenv import load_dotenv
 import os
 
-# Load environment variables from .env file
 load_dotenv()
 api_base = os.getenv("NEBIUS_API_BASE")
 api_key = os.getenv("NEBIUS_API_KEY")
@@ -25,8 +53,21 @@ nebius_model = LiteLlm(
     api_key=api_key
 )
 
-# --- Tool 1: Exa Search ---
+# ---------------------------------------------------------------------------
+# Data-fetching tools
+# ---------------------------------------------------------------------------
+
 def exa_search_ai(_: str) -> dict:
+    """
+    Search Twitter/X for the latest AI news, LLM releases, and agent advancements.
+
+    Uses Exa's neural search with highlights (2 per URL, 3 sentences each).
+    Returns up to 10 results published within the last 30 days.
+
+    Returns:
+        Dict with keys 'type' ('exa') and 'results' (list of result dicts),
+        or 'error' if the search fails.
+    """
     try:
         results = Exa(api_key=os.getenv("EXA_API_KEY")).search_and_contents(
             query="Latest AI news OR new LLM models OR AI/Agents advancements",
@@ -48,8 +89,17 @@ def exa_search_ai(_: str) -> dict:
             "results": []
         }
 
-# --- Tool 2: Tavily Search ---
 def tavily_search_ai_analysis(_: str) -> dict:
+    """
+    Fetch AI benchmark data, LLM statistics, and provider analysis from Tavily.
+
+    Uses advanced search depth scoped to artificialanalysis.ai, limited to
+    results from the past week.
+
+    Returns:
+        Dict with keys 'type' ('tavily') and 'results' (list of result dicts),
+        or 'error' if the search fails.
+    """
     try:
         client = TavilyClient(api_key=os.getenv("TAVILY_API_KEY"))
         response = client.search(
@@ -69,8 +119,17 @@ def tavily_search_ai_analysis(_: str) -> dict:
             "results": []
         }
 
-# --- Tool 3: Firecrawl scrapper ---
 def firecrawl_scrape_nebius(_: str) -> dict:
+    """
+    Scrape the Nebius Token Factory homepage for available model listings.
+
+    Extracts only the main content in markdown format (no ads/nav/footer).
+    The result is used by AnalysisAgent to match trending LLMs to Nebius models.
+
+    Returns:
+        Dict with keys 'type' ('firecrawl') and 'markdown' (page content),
+        or 'error' if scraping fails.
+    """
     firecrawl = FirecrawlApp(api_key=os.getenv("FIRECRAWL_API_KEY"))
     try:
         scrape_result = firecrawl.scrape_url(
@@ -192,7 +251,9 @@ pipeline = SequentialAgent(
     sub_agents=[exa_agent, tavily_agent, summary_agent, firecrawl_agent, analysis_agent]
 )
 
-# --- Runner setup ---
+# ---------------------------------------------------------------------------
+# ADK runner (used when this module is executed directly)
+# ---------------------------------------------------------------------------
 APP_NAME = "ai_analysis_pipeline"
 USER_ID = "colab_user"
 SESSION_ID = "ai_analysis_session"
@@ -201,8 +262,8 @@ session_service = InMemorySessionService()
 session_service.create_session(app_name=APP_NAME, user_id=USER_ID, session_id=SESSION_ID)
 runner = Runner(agent=pipeline, app_name=APP_NAME, session_service=session_service)
 
-# --- Run it ---
 def run_ai_analysis():
+    """Trigger a single pipeline run and print the final analysis to stdout."""
     content = types.Content(role="user", parts=[types.Part(text="Start the AI analysis")])
     events = runner.run(user_id=USER_ID, session_id=SESSION_ID, new_message=content)
     for event in events:
